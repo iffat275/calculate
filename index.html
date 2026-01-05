@@ -12,7 +12,7 @@
             font-family: 'Segoe UI', 'Arial Rounded MT Bold', sans-serif;
         }
         
-        <body> {
+        body {
             background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
             display: flex;
             justify-content: center;
@@ -160,9 +160,236 @@
         
         /* DARK PURPLE - Special */
         .dark-purple {
+            background: linear-gradient(145deg, #4b0082, #663399);
+            color: white;
+            box-shadow: 0 5px 15px rgba(75, 0, 130, 0.4);
+        }
+        
+        .dark-purple:hover {
+            background: linear-gradient(145deg, #663399, #4b0082);
+            box-shadow: 0 8px 20px rgba(75, 0, 130, 0.6);
+            border-color: #9370db;
+        }
+        
+        /* NEON PINK - Equals */
+        .neon-pink {
+            background: linear-gradient(145deg, #ff00ff, #ff69b4);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 0, 255, 0.5);
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 5px 20px rgba(255, 0, 255, 0.5); }
+            to { box-shadow: 0 5px 25px rgba(255, 0, 255, 0.8), 0 0 15px rgba(255, 0, 255, 0.6); }
+        }
+        
+        .neon-pink:hover {
+            background: linear-gradient(145deg, #ff69b4, #ff00ff);
+            animation: none;
+            box-shadow: 0 8px 25px rgba(255, 0, 255, 0.8);
+        }
+        
+        .zero {
+            grid-column: span 2;
+            border-radius: 50px;
+            justify-content: flex-start;
+            padding-left: 32px;
+        }
+        
+        @media (max-width: 450px) {
+            .calculator {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .display {
+                font-size: 48px;
+                padding: 20px;
+            }
+            
+            button {
+                height: 70px;
+                font-size: 24px;
+            }
+            
+            .zero {
+                padding-left: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display">
+            <div class="expression" id="expression"></div>
+            <div class="result" id="result">0</div>
+        </div>
+        
+        <div class="buttons">
+            <!-- Row 1 -->
+            <button class="dark-purple" onclick="clearAll()">AC</button>
+            <button class="dark-purple" onclick="toggleSign()">+/-</button>
+            <button class="dark-purple" onclick="percentage()">%</button>
+            <button class="purple" onclick="addOperator('÷')">÷</button>
+            
+            <!-- Row 2 -->
+            <button class="pink" onclick="addNumber('7')">7</button>
+            <button class="pink" onclick="addNumber('8')">8</button>
+            <button class="pink" onclick="addNumber('9')">9</button>
+            <button class="purple" onclick="addOperator('×')">×</button>
+            
+            <!-- Row 3 -->
+            <button class="pink" onclick="addNumber('4')">4</button>
+            <button class="pink" onclick="addNumber('5')">5</button>
+            <button class="pink" onclick="addNumber('6')">6</button>
+            <button class="purple" onclick="addOperator('−')">−</button>
+            
+            <!-- Row 4 -->
+            <button class="pink" onclick="addNumber('1')">1</button>
+            <button class="pink" onclick="addNumber('2')">2</button>
+            <button class="pink" onclick="addNumber('3')">3</button>
+            <button class="purple" onclick="addOperator('+')">+</button>
+            
+            <!-- Row 5 -->
+            <button class="pink zero" onclick="addNumber('0')">0</button>
+            <button class="pink" onclick="addNumber('.')">.</button>
+            <button class="neon-pink" onclick="calculate()">=</button>
+        </div>
+    </div>
 
-            background: linear-gradient(145deg)
-            </body>
-            </head>
-            </html>
+    <script>
+        // Calculator Logic
+        let currentNumber = '0';
+        let expression = '';
+        
+        function updateDisplay() {
+            document.getElementById('result').textContent = currentNumber;
+            document.getElementById('expression').textContent = expression;
+        }
+        
+        function addNumber(num) {
+            if (currentNumber === '0' || currentNumber === 'Error' || 
+                currentNumber === 'Infinity' || currentNumber === 'Cannot divide by zero') {
+                currentNumber = num;
+            } else {
+                currentNumber += num;
+            }
+            updateDisplay();
+        }
+        
+        function addOperator(op) {
+            if (currentNumber) {
+                expression += currentNumber + ' ' + op + ' ';
+                currentNumber = '0';
+                updateDisplay();
+            }
+        }
+        
+        function clearAll() {
+            currentNumber = '0';
+            expression = '';
+            updateDisplay();
+        }
+        
+        function toggleSign() {
+            if (currentNumber && currentNumber !== '0') {
+                if (currentNumber.startsWith('-')) {
+                    currentNumber = currentNumber.substring(1);
+                } else {
+                    currentNumber = '-' + currentNumber;
+                }
+                updateDisplay();
+            }
+        }
+        
+        function percentage() {
+            if (currentNumber && currentNumber !== '0') {
+                currentNumber = String(parseFloat(currentNumber) / 100);
+                updateDisplay();
+            }
+        }
+        
+        function calculate() {
+            if (!expression && !currentNumber) return;
+            
+            const fullExpression = expression + currentNumber;
+            
+            try {
+                // Convert symbols for JavaScript
+                const calcExpression = fullExpression
+                    .replace('×', '*')
+                    .replace('÷', '/')
+                    .replace('−', '-')
+                    .replace(/ /g, '');
+                
+                const result = eval(calcExpression);
+                
+                // Handle special cases
+                if (result === Infinity || result === -Infinity) {
+                    currentNumber = 'Cannot divide by zero';
+                } else if (isNaN(result)) {
+                    currentNumber = 'Error';
+                } else {
+                    // Format result
+                    if (Number.isInteger(result)) {
+                        currentNumber = String(result);
+                    } else {
+                        currentNumber = String(parseFloat(result.toFixed(10)));
+                    }
+                }
+                
+                expression = '';
+                updateDisplay();
+                
+            } catch (error) {
+                currentNumber = 'Error';
+                expression = '';
+                updateDisplay();
+            }
+        }
+        
+        // Keyboard support
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                addNumber(key);
+            } else if (key === '.') {
+                addNumber('.');
+            } else if (key === '+') {
+                addOperator('+');
+            } else if (key === '-') {
+                addOperator('−');
+            } else if (key === '*') {
+                addOperator('×');
+            } else if (key === '/') {
+                event.preventDefault();
+                addOperator('÷');
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape') {
+                clearAll();
+            } else if (key === 'Backspace') {
+                if (currentNumber.length > 1) {
+                    currentNumber = currentNumber.slice(0, -1);
+                } else {
+                    currentNumber = '0';
+                }
+                updateDisplay();
+            } else if (key === '%') {
+                percentage();
+            }
+        });
+        
+        // Initial display
+        updateDisplay();
+        
+        // Debug log
+        console.log('Calculator loaded successfully!');
+    </script>
+</body>
+</html>
+
 
